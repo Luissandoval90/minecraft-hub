@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Minecraft Hub - Panel de Recursos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg-body: radial-gradient(circle at top, #111827 0, #020617 52%, #000 100%);
+      --glass-dark: rgba(8, 16, 24, 0.9);
+      --glass-light: rgba(15, 23, 42, 0.72);
+      --border-cyan: #00d4ff;
+      --cyan: #00d4ff;
+      --blue: #3498db;
+      --orange: #f39c12;
+      --red: #e74c3c;
+      --gray-text: #94a3b8;
+      --gray-meta: #64748b;
+      --text-main: #e5e7eb;
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.9);
+      --transition-fast: 0.18s ease-out;
+      --transition-med: 0.25s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: var(--bg-body);
+      color: var(--text-main);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(8px);
+      animation: fadeInUp 0.45s var(--transition-med) forwards;
+    }
+
+    @keyframes fadeInUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============ BLOQUES / TEMA MINECRAFT ============ */
+
+    .block-row {
+      display: flex;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .block {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.8);
+    }
+
+    .block-grass {
+      background: linear-gradient(to bottom, #22c55e, #166534);
+    }
+
+    .block-diamond {
+      background: linear-gradient(to bottom, #38bdf8, #0ea5e9);
+    }
+
+    .block-stone {
+      background: linear-gradient(to bottom, #64748b, #1f2937);
+    }
+
+    /* ================= LOGIN ================= */
+
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), #020617);
+      border-radius: 22px;
+      border: 2px solid #15803d;
+      box-shadow: var(--shadow-soft);
+      padding: 22px 18px 18px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.35), transparent);
+      top: -80px;
+      right: -80px;
+      opacity: 0.5;
+      pointer-events: none;
+      filter: blur(2px);
+    }
+
+    .login-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .login-title-main {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .login-title-main span {
+      font-size: 16px;
+    }
+
+    .login-title-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      color: #cbd5f5;
+      background: radial-gradient(circle, rgba(15, 23, 42, 0.9), #020617);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .login-subtitle {
+      font-size: 13px;
+      color: var(--gray-text);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 5px;
+      color: #cbd5f5;
+    }
+
+    .form-group label span.info {
+      font-size: 10px;
+      color: #64748b;
+    }
+
+    .form-input {
+      width: 100%;
+      background: #020617;
+      border-radius: 10px;
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      color: var(--text-main);
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    .form-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(0, 212, 255, 0.4);
+      background: #02061a;
+      transform: translateY(-1px);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      border: none;
+      transition: transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        opacity var(--transition-fast),
+        filter var(--transition-fast),
+        background var(--transition-fast),
+        color var(--transition-fast);
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(255, 255, 255, 0.18), transparent);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+      z-index: -1;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #4ade80);
+      color: #020617;
+      box-shadow: 0 10px 24px rgba(34, 197, 94, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 16px 34px rgba(34, 197, 94, 0.45);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #111827, #020617);
+      color: var(--text-main);
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.9);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+      box-shadow: 0 16px 32px rgba(15, 23, 42, 1);
+    }
+
+    .btn:hover::before {
+      opacity: 1;
+    }
+
+    .btn-full { width: 100%; }
+
+    .login-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .login-status {
+      font-size: 12px;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    .status-error { color: #fecaca; }
+    .status-success { color: #bbf7d0; }
+
+    .gmail-sim {
+      margin-top: 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.82), rgba(15, 23, 42, 0.65));
+      backdrop-filter: blur(14px);
+      padding: 12px;
+      font-size: 11px;
+      color: var(--gray-text);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.95);
+      transform-origin: top;
+      animation: slideDown 0.35s ease-out;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .gmail-header-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .gmail-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      font-size: 10px;
+      color: #d1d5db;
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .gmail-from,
+    .gmail-to { margin-bottom: 2px; }
+
+    .gmail-subject {
+      font-weight: 600;
+      color: #e5e7eb;
+      margin: 6px 0;
+      font-size: 12px;
+    }
+
+    .gmail-body { margin-top: 4px; line-height: 1.45; }
+
+    .gmail-code {
+      font-family: "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+      font-size: 30px;
+      letter-spacing: 0.24em;
+      color: var(--cyan);
+      text-align: center;
+      margin: 10px 0;
+      text-shadow: 0 0 14px rgba(0, 212, 255, 0.7);
+    }
+
+    .gmail-footer {
+      margin-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.6);
+      padding-top: 6px;
+      font-size: 10px;
+      color: #9ca3af;
+    }
+
+    /* ================= HEADER / LAYOUT ================= */
+
+    .hidden { display: none !important; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(
+        180deg,
+        rgba(15, 23, 42, 0.9),
+        rgba(15, 23, 42, 0.82),
+        rgba(15, 23, 42, 0.92)
+      );
+      backdrop-filter: blur(18px);
+      border-bottom: 2px solid #15803d;
+      box-shadow: 0 12px 35px rgba(15, 23, 42, 0.95);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .logo span {
+      font-size: 11px;
+      color: #a5b4fc;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .badge-role {
+      background: linear-gradient(
+        135deg,
+        rgba(15, 23, 42, 0.95),
+        rgba(15, 23, 42, 0.8)
+      );
+      border-color: rgba(148, 163, 184, 0.55);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.95);
+    }
+
+    .badge-email {
+      color: #e5e7eb;
+      max-width: 155px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-tag {
+      font-weight: 700;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .badge-admin {
+      border-color: rgba(243, 156, 18, 0.75);
+      box-shadow: 0 0 16px rgba(243, 156, 18, 0.3);
+    }
+
+    .badge-admin .badge-tag {
+      background: rgba(243, 156, 18, 0.14);
+      color: var(--orange);
+      border-color: rgba(243, 156, 18, 0.6);
+    }
+
+    .badge-user .badge-tag {
+      background: rgba(52, 152, 219, 0.12);
+      color: var(--blue);
+      border-color: rgba(52, 152, 219, 0.7);
+    }
+
+    .btn-logout {
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      background: radial-gradient(circle, rgba(15, 23, 42, 0.95), #020617);
+      color: #e5e7eb;
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background var(--transition-fast),
+        border-color var(--transition-fast),
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.9);
+    }
+
+    .btn-logout:hover {
+      background: #111827;
+      border-color: var(--red);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 1);
+    }
+
+    .app-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 16px 24px 16px;
+      width: 100%;
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      gap: 20px;
+      margin-top: 16px;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 960px) {
+      .main-layout { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* ================= VISTA PÚBLICA ================= */
+
+    .section-card {
+      background: var(--glass-dark);
+      border-radius: 18px;
+      padding: 14px 14px 16px 14px;
+      border: 2px solid #1e293b;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .section-title span.muted {
+      font-size: 12px;
+      color: var(--gray-text);
+      font-weight: 400;
+    }
+
+    .section-indicators {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .indicator-pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: #e5e7eb;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.9), #020617);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+    }
+
+    .dot-green {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
+    }
+
+    .dot-cyan {
+      background: #22d3ee;
+      box-shadow: 0 0 8px rgba(45, 212, 191, 0.9);
+    }
+
+    .hero-public {
+      margin-top: 6px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .hero-copy {
+      padding: 10px 10px 10px 0;
+    }
+
+    .hero-copy h1 {
+      font-size: 18px;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .hero-copy h1 span {
+      color: #22c55e;
+    }
+
+    .hero-copy p {
+      font-size: 13px;
+      color: var(--gray-text);
+      margin-bottom: 8px;
+    }
+
+    .hero-list {
+      list-style: none;
+      padding-left: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hero-list li {
+      font-size: 12px;
+      color: #cbd5e1;
+      position: relative;
+      padding-left: 16px;
+    }
+
+    .hero-list li::before {
+      content: "■";
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-size: 10px;
+      color: #22c55e;
+    }
+
+    .hero-aside {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hero-stat {
+      border-radius: 14px;
+      border: 2px solid #15803d;
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.98), #020617);
+      padding: 8px 10px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.95);
+    }
+
+    .hero-stat-secondary {
+      border-color: rgba(148, 163, 184, 0.7);
+      background: radial-gradient(circle at bottom, rgba(15, 23, 42, 0.94), #020617);
+    }
+
+    .hero-stat-label {
+      font-size: 11px;
+      color: #a5b4fc;
+    }
+
+    .hero-stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 4px;
+      color: #22c55e;
+    }
+
+    .hero-stat-value-small {
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 4px;
+      color: #e5e7eb;
+    }
+
+    .hero-stat-caption {
+      font-size: 10px;
+      color: var(--gray-text);
+      margin-top: 3px;
+    }
+
+    .section-subtitle {
+      margin-top: 6px;
+      margin-bottom: 6px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px dashed rgba(148, 163, 184, 0.7);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .section-subtitle h2 {
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+
+    .section-subtitle p {
+      font-size: 12px;
+      color: var(--gray-text);
+    }
+
+    .section-subtitle-note {
+      font-size: 11px;
+      color: #e5e7eb;
+      background: rgba(15, 23, 42, 0.96);
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.7);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.8) transparent;
+    }
+
+    .filters::-webkit-scrollbar { height: 4px; }
+    .filters::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.8);
+      border-radius: 999px;
+    }
+
+    .filter-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      background: radial-gradient(circle, rgba(15, 23, 42, 0.95), #020617);
+      color: var(--gray-text);
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background var(--transition-fast),
+        color var(--transition-fast),
+        border-color var(--transition-fast),
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .filter-btn span { font-size: 13px; }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, #22c55e, #4ade80);
+      color: #020617;
+      border-color: #22c55e;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(34, 197, 94, 0.3);
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.95), #020617);
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(30, 64, 175, 0.7);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.2s ease-out,
+        box-shadow 0.2s ease-out,
+        border-color 0.2s ease-out,
+        background 0.2s ease-out;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.95);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 0 0, rgba(0, 212, 255, 0.14), transparent);
+      opacity: 0;
+      transition: opacity 0.2s ease-out;
+      pointer-events: none;
+    }
+
+    .card:hover {
+      transform: translateY(-5px) scale(1.01);
+      border-color: var(--border-cyan);
+      box-shadow: 0 18px 42px rgba(0, 212, 255, 0.3);
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 1), #020617);
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    .card-image-wrapper {
+      position: relative;
+      height: 130px;
+      background: radial-gradient(circle at center, #1e293b, #020617);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.02);
+      transition: transform 0.25s ease-out, filter 0.25s ease-out;
+    }
+
+    .card:hover .card-img {
+      transform: scale(1.06);
+      filter: saturate(1.08);
+    }
+
+    .card-placeholder {
+      font-size: 44px;
+      opacity: 0.5;
+    }
+
+    .card-category-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid var(--border-cyan);
+      color: var(--cyan);
+      padding: 4px 8px;
+      font-size: 9px;
+      font-weight: 700;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      backdrop-filter: blur(6px);
+    }
+
+    .card-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .card-desc {
+      font-size: 11px;
+      color: var(--gray-text);
+      line-height: 1.3;
+      max-height: 2.6em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-meta {
+      font-size: 10px;
+      color: var(--gray-meta);
+    }
+
+    .card-publisher {
+      font-size: 10px;
+      color: #a5b4fc;
+    }
+
+    .card-footer {
+      padding: 0 10px 10px 10px;
+      margin-top: auto;
+    }
+
+    .card-btn-details {
+      width: 100%;
+      background: linear-gradient(135deg, #22c55e, #a3e635);
+      color: #020617;
+      border-radius: 6px;
+      padding: 6px 8px;
+      border: none;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.15s,
+        transform 0.15s,
+        box-shadow 0.15s,
+        filter 0.15s;
+      box-shadow: 0 8px 18px rgba(34, 197, 94, 0.35);
+    }
+
+    .card-btn-details:hover {
+      opacity: 0.96;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(34, 197, 94, 0.45);
+      filter: brightness(1.03);
+    }
+
+    .empty-state {
+      margin-top: 10px;
+      padding: 18px 12px;
+      border-radius: 16px;
+      border: 1px dashed rgba(148, 163, 184, 0.8);
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.96), #020617);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .empty-icon { font-size: 28px; opacity: 0.8; }
+    .empty-title { font-size: 13px; font-weight: 600; }
+    .empty-text {
+      font-size: 11px;
+      color: var(--gray-text);
+      max-width: 360px;
+    }
+
+    /* ================= PANEL ADMIN ================= */
+
+    .admin-panel {
+      background: var(--glass-light);
+      border-radius: 18px;
+      padding: 14px 14px 12px 14px;
+      border: 2px solid #1e293b;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    .admin-panel h2 {
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .admin-panel small {
+      font-size: 11px;
+      color: var(--gray-text);
+    }
+
+    .admin-form {
+      margin-top: 10px;
+      border-radius: 12px;
+      padding: 10px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(30, 64, 175, 0.8);
+    }
+
+    .admin-form textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .admin-form-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .admin-form-row .form-group {
+      flex: 1;
+      min-width: 130px;
+    }
+
+    .image-preview-wrapper {
+      margin-top: 6px;
+      border-radius: 12px;
+      border: 2px dashed var(--cyan);
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #020617, #020617);
+      font-size: 11px;
+      color: var(--gray-text);
+    }
+
+    .image-preview-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .admin-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-list-title {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .admin-list {
+      margin-top: 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(30, 64, 175, 0.7);
+      background: radial-gradient(circle at top, #0f172a, #020617);
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 6px;
+      font-size: 11px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.9) transparent;
+    }
+
+    .admin-list::-webkit-scrollbar { width: 5px; }
+    .admin-list::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.9);
+      border-radius: 999px;
+    }
+
+    .admin-item {
+      padding: 6px 6px 8px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(30, 64, 175, 0.8);
+      background: rgba(15, 23, 42, 0.9);
+      margin-bottom: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .admin-item-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .admin-item-title {
+      font-weight: 600;
+      color: var(--cyan);
+      font-size: 12px;
+      word-break: break-word;
+    }
+
+    .admin-item-meta {
+      font-size: 10px;
+      color: var(--gray-text);
+    }
+
+    .admin-item-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .btn-edit {
+      background: linear-gradient(135deg, #2563eb, #60a5fa);
+      color: #ffffff;
+      font-size: 9px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-delete {
+      background: linear-gradient(135deg, #e11d48, #fb7185);
+      color: #ffffff;
+      font-size: 9px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .admin-footer {
+      margin-top: 10px;
+      border-top: 1px solid rgba(30, 64, 175, 0.8);
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 10px;
+      color: var(--gray-text);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #e11d48, #f97373);
+      color: #ffffff;
+      font-size: 10px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ================= MODAL ================= */
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.97));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease-out;
+    }
+
+    .modal-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      max-width: 540px;
+      width: 100%;
+      background: radial-gradient(circle at top left, #020617, #020617);
+      border-radius: 20px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      box-shadow: 0 22px 70px rgba(15, 23, 42, 0.98);
+      display: flex;
+      flex-direction: column;
+      max-height: 90vh;
+      overflow: hidden;
+      transform: translateY(12px) scale(0.97);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.22s ease-out;
+    }
+
+    .modal-backdrop.show .modal {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .modal-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(30, 64, 175, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.98), #020617);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #9ca3af;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .modal-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+    }
+
+    .modal-image {
+      width: 100%;
+      max-height: 250px;
+      border-radius: 12px;
+      object-fit: cover;
+      margin-bottom: 10px;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .modal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .modal-tag {
+      background: rgba(16, 185, 129, 0.15);
+      color: #86efac;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid rgba(45, 212, 191, 0.6);
+    }
+
+    .modal-publisher {
+      font-size: 11px;
+      color: var(--gray-text);
+      margin-bottom: 4px;
+    }
+
+    .modal-size {
+      font-size: 11px;
+      color: #a5b4fc;
+      margin-bottom: 10px;
+    }
+
+    .modal-footer {
+      padding: 10px 14px 14px 14px;
+      border-top: 1px solid rgba(30, 64, 175, 0.8);
+    }
+
+    .modal-link-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #22c55e, #4ade80);
+      color: #020617;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-size: 11px;
+    }
+
+    @media (max-width: 768px) {
+      .hero-public { grid-template-columns: minmax(0, 1fr); }
+      .hero-aside {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .hero-stat, .hero-stat-secondary {
+        flex: 1 1 140px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner { padding: 8px 12px; }
+      .login-card { padding: 18px 14px 14px 14px; }
+      .app-container { padding: 14px 12px 24px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN -->
+  <div id="login-view" class="login-wrapper fade-in">
+    <div class="login-card">
+      <div class="login-title-row">
+        <div>
+          <div class="login-title-main">
+            ⛏️ <span>MINECRAFT HUB</span>
+          </div>
+          <div class="block-row">
+            <div class="block block-grass"></div>
+            <div class="block block-stone"></div>
+            <div class="block block-diamond"></div>
+          </div>
+        </div>
+        <div class="login-title-tag">
+          <span>ACCESO SEGURO</span>
+        </div>
+      </div>
+
+      <p class="login-subtitle">
+        Autentícate con un código temporal para gestionar recursos de tu servidor como si fuera un marketplace de addons de Minecraft.
+      </p>
+
+      <div class="form-group">
+        <label for="login-email">
+          Correo electrónico
+          <span class="info">Determina tu rol</span>
+        </label>
+        <input
+          id="login-email"
+          type="email"
+          class="form-input"
+          placeholder="tucorreo@example.com"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="login-code">
+          Código de verificación
+          <span class="info">6 dígitos</span>
+        </label>
+        <input
+          id="login-code"
+          type="text"
+          class="form-input"
+          maxlength="6"
+          placeholder="Ingresa el código mostrado"
+        />
+      </div>
+
+      <div class="login-actions">
+        <button id="btn-send-code" class="btn btn-secondary btn-full">
+          Enviar código por correo (simulado)
+        </button>
+        <button id="btn-verify-code" class="btn btn-primary btn-full">
+          Verificar código y entrar
+        </button>
+      </div>
+
+      <div id="login-status" class="login-status"></div>
+
+      <div id="gmail-sim" class="gmail-sim hidden">
+        <div class="gmail-header-row">
+          <div class="gmail-pill">Bandeja de entrada</div>
+          <div class="gmail-pill">Gmail • Simulación</div>
+        </div>
+        <div class="gmail-from">
+          <strong>De:</strong> noreply@minecrafthub.com
+        </div>
+        <div class="gmail-to">
+          <strong>Para:</strong> <span id="gmail-to-email"></span>
+        </div>
+        <div class="gmail-subject">
+          🔐 Tu código de verificación - Minecraft Hub
+        </div>
+        <div class="gmail-body">
+          <p>Hola <span id="gmail-user-name"></span>,</p>
+          <p style="margin-top: 4px;">
+            Aquí tienes tu código de acceso temporal para entrar a la plataforma Minecraft Hub.
+          </p>
+          <div class="gmail-code" id="gmail-code-display">000000</div>
+          <p>
+            Este código es personal y no debe compartirse con nadie. Tiene una validez de 15 minutos desde su generación y solo puede utilizarse en este dispositivo.
+          </p>
+          <p style="margin-top: 6px;">
+            Si tú no solicitaste este código, puedes ignorar este mensaje con total seguridad.
+          </p>
+          <div class="gmail-footer">
+            Atentamente,<br />
+            Equipo Minecraft Hub<br />
+            Soporte: support@minecrafthub.com
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <header id="app-header" class="hidden">
+    <div class="header-inner">
+      <div class="logo">
+        <div>⛏️ MINECRAFT HUB</div>
+        <span>Panel de recursos para servidores</span>
+      </div>
+      <div class="header-right">
+        <div id="badge-role" class="badge badge-role badge-user">
+          <span id="badge-email" class="badge-email"></span>
+          <span id="badge-tag" class="badge-tag">USUARIO</span>
+        </div>
+        <button id="btn-logout" class="btn-logout">
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-main" class="app-container hidden">
+    <div class="main-layout fade-in">
+      <!-- Vista pública -->
+      <section class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            Galería de recursos
+            <span class="muted">Sistemas, shaders, texturas y add-ons para tu mundo cúbico</span>
+          </div>
+          <div class="section-indicators">
+            <div class="indicator-pill">
+              <span class="dot dot-green"></span>
+              Mundo online
+            </div>
+            <div class="indicator-pill">
+              <span class="dot dot-cyan"></span>
+              LocalStorage activo
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-public">
+          <div class="hero-copy">
+            <h1>
+              Centraliza tus recursos de <span>Minecraft</span> como si fuera un Hub de servidor profesional.
+            </h1>
+            <p>
+              Publica datapacks, shaders, paquetes de texturas y sistemas personalizados.
+              Cada recurso queda guardado localmente y se puede actualizar sin depender de un backend.
+            </p>
+            <ul class="hero-list">
+              <li>Organiza recursos por categoría y versión de Minecraft.</li>
+              <li>Visualiza quién publicó cada recurso y el tamaño aproximado del archivo.</li>
+              <li>Panel admin integrado para crear, editar y borrar en segundos.</li>
+            </ul>
+          </div>
+          <div class="hero-aside">
+            <div class="hero-stat">
+              <div class="hero-stat-label">Recursos cargados</div>
+              <div class="hero-stat-value" id="stat-total-resources">0</div>
+              <div class="hero-stat-caption">Guardados en este navegador</div>
+            </div>
+            <div class="hero-stat hero-stat-secondary">
+              <div class="hero-stat-label">Última sesión</div>
+              <div class="hero-stat-value-small" id="stat-last-user">Invitado</div>
+              <div class="hero-stat-caption">Actualizado al iniciar sesión</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-subtitle">
+          <div>
+            <h2>Hub visual de contenido</h2>
+            <p>
+              Cada tarjeta está pensada para mostrar justo lo importante: nombre del recurso, versión de Minecraft,
+              tipo de contenido, autor que lo publicó y peso aproximado del archivo.
+            </p>
+          </div>
+          <div class="section-subtitle-note">
+            Consejo: úsalo como catálogo interno para tu staff o como base de una tienda de recursos para tu servidor.
+          </div>
+        </div>
+
+        <div class="filters">
+          <button class="filter-btn active" data-filter="Todos">
+            <span>📁</span> Todos
+          </button>
+          <button class="filter-btn" data-filter="Sistema">
+            <span>💻</span> Sistema
+          </button>
+          <button class="filter-btn" data-filter="Shaders">
+            <span>✨</span> Shaders
+          </button>
+          <button class="filter-btn" data-filter="Texturas">
+            <span>🧱</span> Texturas
+          </button>
+          <button class="filter-btn" data-filter="Add-ons">
+            <span>➕</span> Add-ons
+          </button>
+        </div>
+
+        <div id="cards-grid" class="grid"></div>
+      </section>
+
+      <!-- Panel admin -->
+      <aside id="admin-panel" class="admin-panel hidden">
+        <h2>Panel administrativo</h2>
+        <small>Publica, edita y elimina recursos. Visible solo para administradores.</small>
+
+        <form id="resource-form" class="admin-form">
+          <input type="hidden" id="editing-id" value="" />
+
+          <div class="form-group">
+            <label for="res-title">
+              Título del recurso <span style="color:#f97373">*</span>
+            </label>
+            <input
+              id="res-title"
+              type="text"
+              class="form-input"
+              placeholder="Ej: Sistema de rangos tipo Hypixel"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="res-desc">
+              Descripción técnica <span style="color:#f97373">*</span>
+            </label>
+            <textarea
+              id="res-desc"
+              class="form-input"
+              placeholder="Explica en pocas líneas qué hace el recurso dentro de Minecraft..."
+            ></textarea>
+          </div>
+
+          <div class="admin-form-row">
+            <div class="form-group">
+              <label for="res-category">
+                Categoría <span style="color:#f97373">*</span>
+              </label>
+              <select id="res-category" class="form-input">
+                <option value="">Selecciona categoría</option>
+                <option value="Sistema">Sistema</option>
+                <option value="Shaders">Shaders</option>
+                <option value="Texturas">Texturas</option>
+                <option value="Add-ons">Add-ons</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="res-version">Versión de Minecraft (opcional)</label>
+              <input
+                id="res-version"
+                type="text"
+                class="form-input"
+                placeholder="1.21, 1.20.4, etc."
+              />
+            </div>
+          </div>
+
+          <div class="admin-form-row">
+            <div class="form-group">
+              <label for="res-link">
+                Link de descarga <span style="color:#f97373">*</span>
+              </label>
+              <input
+                id="res-link"
+                type="url"
+                class="form-input"
+                placeholder="https://mediafire.com/..."
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="res-size">
+                Tamaño de archivo (MB) <span style="color:#f97373">*</span>
+              </label>
+              <input
+                id="res-size"
+                type="number"
+                min="0"
+                step="0.01"
+                class="form-input"
+                placeholder="Ej: 12.5"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="res-image">Imagen del recurso (se guarda localmente)</label>
+            <input
+              id="res-image"
+              type="file"
+              class="form-input"
+              accept="image/*"
+            />
+            <div class="image-preview-wrapper" id="image-preview">
+              Sin imagen seleccionada
+            </div>
+          </div>
+
+          <div class="admin-actions">
+            <button type="submit" class="btn btn-primary">
+              <span id="submit-text">Publicar recurso</span>
+            </button>
+            <button type="button" id="btn-cancel-edit" class="btn btn-secondary">
+              Cancelar edición
+            </button>
+          </div>
+        </form>
+
+        <div class="admin-list-title">Lista de recursos para editar/borrar</div>
+        <div id="admin-list" class="admin-list"></div>
+
+        <div class="admin-footer">
+          <span>Los recursos se almacenan en localStorage (incluyendo imágenes y tamaño en MB).</span>
+          <button id="btn-delete-all" class="btn-danger">
+            Borrar TODO
+          </button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Modal detalles -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title" class="modal-title"></h3>
+        <button id="modal-close" class="modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <img id="modal-image" class="modal-image hidden" alt="Imagen recurso" />
+        <p id="modal-desc" class="modal-desc"></p>
+        <div id="modal-tags" class="modal-tags"></div>
+        <div id="modal-publisher" class="modal-publisher"></div>
+        <div id="modal-size" class="modal-size"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="modal-link-btn" class="modal-link-btn">
+          Ir al enlace
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMINS = [
+      "luissandovaltarazona@gmail.com",
+      "admin@example.com",
+    ];
+    const STORAGE_KEY = "minecraft_hub_resources_v1";
+    const LOGIN_EMAIL_KEY = "minecraft_hub_email_session";
+
+    let verificationCode = null;
+    let verificationExpiresAt = null;
+    let currentUserEmail = null;
+    let resources = [];
+    let currentFilter = "Todos";
+
+    function isValidEmail(email) {
+      return /\S+@\S+\.\S+/.test(email);
+    }
+
+    function generateCode() {
+      return Math.floor(100000 + Math.random() * 900000).toString();
+    }
+
+    function isAdmin(email) {
+      return ADMINS.includes((email || "").toLowerCase());
+    }
+
+    function loadResourcesFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const data = JSON.parse(raw);
+        return Array.isArray(data) ? data : [];
+      } catch (e) {
+        console.error("Error leyendo localStorage", e);
+        return [];
+      }
+    }
+
+    function saveResourcesToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(resources));
+    }
+
+    const loginView = document.getElementById("login-view");
+    const appHeader = document.getElementById("app-header");
+    const appMain = document.getElementById("app-main");
+
+    const loginEmailInput = document.getElementById("login-email");
+    const loginCodeInput = document.getElementById("login-code");
+    const btnSendCode = document.getElementById("btn-send-code");
+    const btnVerifyCode = document.getElementById("btn-verify-code");
+    const loginStatus = document.getElementById("login-status");
+
+    const gmailSim = document.getElementById("gmail-sim");
+    const gmailToEmail = document.getElementById("gmail-to-email");
+    const gmailUserName = document.getElementById("gmail-user-name");
+    const gmailCodeDisplay = document.getElementById("gmail-code-display");
+
+    const statTotalResources = document.getElementById("stat-total-resources");
+    const statLastUser = document.getElementById("stat-last-user");
+
+    function showStatus(msg, type = "error") {
+      loginStatus.textContent = msg;
+      loginStatus.classList.remove("status-error", "status-success");
+      if (type === "error") {
+        loginStatus.classList.add("status-error");
+      } else {
+        loginStatus.classList.add("status-success");
+      }
+    }
+
+    btnSendCode.addEventListener("click", () => {
+      const email = loginEmailInput.value.trim();
+      if (!isValidEmail(email)) {
+        showStatus("Por favor ingresa un correo válido.", "error");
+        return;
+      }
+
+      verificationCode = generateCode();
+      verificationExpiresAt = Date.now() + 15 * 60 * 1000;
+
+      gmailSim.classList.remove("hidden");
+      gmailToEmail.textContent = email;
+      const justName = email.split("@")[0];
+      gmailUserName.textContent = justName;
+      gmailCodeDisplay.textContent = verificationCode;
+
+      showStatus("Código generado. Copia el código mostrado en la simulación.", "success");
+    });
+
+    btnVerifyCode.addEventListener("click", () => {
+      const email = loginEmailInput.value.trim();
+      const code = loginCodeInput.value.trim();
+
+      if (!isValidEmail(email)) {
+        showStatus("Correo inválido.", "error");
+        return;
+      }
+      if (!verificationCode) {
+        showStatus("Primero genera un código.", "error");
+        return;
+      }
+      if (!code || code.length !== 6) {
+        showStatus("Ingresa el código de 6 dígitos.", "error");
+        return;
+      }
+      if (Date.now() > verificationExpiresAt) {
+        showStatus("El código ha expirado. Genera uno nuevo.", "error");
+        return;
+      }
+      if (code !== verificationCode) {
+        showStatus("El código no coincide.", "error");
+        return;
+      }
+
+      currentUserEmail = email;
+      sessionStorage.setItem(LOGIN_EMAIL_KEY, email);
+      localStorage.setItem("minecraft_hub_last_user", email);
+
+      showStatus("Inicio de sesión exitoso. Redirigiendo...", "success");
+      setTimeout(() => {
+        enterApp();
+      }, 650);
+    });
+
+    function updateStats() {
+      statTotalResources.textContent = resources.length.toString();
+      const lastUser = localStorage.getItem("minecraft_hub_last_user") || "Invitado";
+      statLastUser.textContent = lastUser;
+    }
+
+    function enterApp() {
+      loginView.classList.add("hidden");
+      appHeader.classList.remove("hidden");
+      appMain.classList.remove("hidden");
+
+      const email = currentUserEmail;
+      const badgeEmail = document.getElementById("badge-email");
+      const badgeTag = document.getElementById("badge-tag");
+      const badgeRole = document.getElementById("badge-role");
+      const adminPanel = document.getElementById("admin-panel");
+
+      badgeEmail.textContent = email;
+      if (isAdmin(email)) {
+        badgeTag.textContent = "ADMIN";
+        badgeRole.classList.add("badge-admin");
+        badgeRole.classList.remove("badge-user");
+        adminPanel.classList.remove("hidden");
+      } else {
+        badgeTag.textContent = "USUARIO";
+        badgeRole.classList.remove("badge-admin");
+        badgeRole.classList.add("badge-user");
+        adminPanel.classList.add("hidden");
+      }
+
+      resources = loadResourcesFromStorage();
+      if (!resources.length) {
+        resources = [
+          {
+            id: "demo-1",
+            title: "Sistema de Economía Avanzada",
+            description:
+              "Sistema completo de economía con bancos, monedas virtuales, tiendas y soporte para múltiples mundos.",
+            category: "Sistema",
+            version: "1.21",
+            link: "https://example.com/demo-economia",
+            imageBase64: "",
+            creatorEmail: email,
+            createdAt: Date.now(),
+            fileSizeMB: 10.5,
+          },
+        ];
+        saveResourcesToStorage();
+      }
+      renderResources();
+      renderAdminList();
+      updateStats();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("btn-logout").addEventListener("click", () => {
+      sessionStorage.removeItem(LOGIN_EMAIL_KEY);
+      currentUserEmail = null;
+      verificationCode = null;
+      verificationExpiresAt = null;
+      loginEmailInput.value = "";
+      loginCodeInput.value = "";
+      gmailSim.classList.add("hidden");
+      showStatus("", "error");
+
+      appHeader.classList.add("hidden");
+      appMain.classList.add("hidden");
+      loginView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedEmail = sessionStorage.getItem(LOGIN_EMAIL_KEY);
+      const lastUser = localStorage.getItem("minecraft_hub_last_user") || "Invitado";
+      statLastUser.textContent = lastUser;
+
+      resources = loadResourcesFromStorage();
+      statTotalResources.textContent = resources.length.toString();
+
+      if (savedEmail && isValidEmail(savedEmail)) {
+        currentUserEmail = savedEmail;
+        enterApp();
+      }
+    });
+
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderResources();
+      });
+    });
+
+    const cardsGrid = document.getElementById("cards-grid");
+
+    function renderResources() {
+      cardsGrid.innerHTML = "";
+      const filtered =
+        currentFilter === "Todos"
+          ? resources
+          : resources.filter((r) => r.category === currentFilter);
+
+      if (!filtered.length) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "empty-state";
+
+        const icon = document.createElement("div");
+        icon.className = "empty-icon";
+        icon.textContent = "🧺";
+
+        const title = document.createElement("h3");
+        title.className = "empty-title";
+        title.textContent = "No hay recursos en esta categoría";
+
+        const text = document.createElement("p");
+        text.className = "empty-text";
+        text.textContent =
+          "Añade un nuevo recurso desde el panel administrativo o cambia el filtro para explorar otras categorías disponibles.";
+
+        wrapper.appendChild(icon);
+        wrapper.appendChild(title);
+        wrapper.appendChild(text);
+        cardsGrid.appendChild(wrapper);
+        return;
+      }
+
+      filtered.forEach((res) => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const imgWrapper = document.createElement("div");
+        imgWrapper.className = "card-image-wrapper";
+
+        if (res.imageBase64) {
+          const img = document.createElement("img");
+          img.className = "card-img";
+          img.src = res.imageBase64;
+          img.alt = res.title;
+          imgWrapper.appendChild(img);
+        } else {
+          const span = document.createElement("div");
+          span.className = "card-placeholder";
+          span.textContent = "🧊";
+          imgWrapper.appendChild(span);
+        }
+
+        const catBadge = document.createElement("div");
+        catBadge.className = "card-category-badge";
+        catBadge.textContent = res.category.toUpperCase();
+        imgWrapper.appendChild(catBadge);
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const title = document.createElement("h3");
+        title.className = "card-title";
+        title.textContent = res.title;
+
+        const desc = document.createElement("p");
+        desc.className = "card-desc";
+        desc.textContent = res.description;
+
+        const meta = document.createElement("p");
+        meta.className = "card-meta";
+        const versionText = res.version ? `v${res.version}` : "Versión N/A";
+        const sizeText =
+          typeof res.fileSizeMB === "number"
+            ? `• ${res.fileSizeMB.toFixed(2)} MB`
+            : "";
+        meta.textContent = `${versionText} • ${res.category} ${sizeText}`;
+
+        const pub = document.createElement("p");
+        pub.className = "card-publisher";
+        pub.textContent =
+          "Publicado por: " + (res.creatorEmail || "Desconocido");
+
+        body.appendChild(title);
+        body.appendChild(desc);
+        body.appendChild(meta);
+        body.appendChild(pub);
+
+        const footer = document.createElement("div");
+        footer.className = "card-footer";
+        const btn = document.createElement("button");
+        btn.className = "card-btn-details";
+        btn.textContent = "Ver detalles 🔍";
+        footer.appendChild(btn);
+
+        card.appendChild(imgWrapper);
+        card.appendChild(body);
+        card.appendChild(footer);
+
+        card.addEventListener("click", () => openModal(res));
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openModal(res);
+        });
+
+        cardsGrid.appendChild(card);
+      });
+    }
+
+    const resourceForm = document.getElementById("resource-form");
+    const imageInput = document.getElementById("res-image");
+    const imagePreview = document.getElementById("image-preview");
+    const submitText = document.getElementById("submit-text");
+    const btnCancelEdit = document.getElementById("btn-cancel-edit");
+
+    let previewBase64 = "";
+
+    imageInput.addEventListener("change", () => {
+      const file = imageInput.files[0];
+      if (!file) {
+        previewBase64 = "";
+        imagePreview.innerHTML = "Sin imagen seleccionada";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewBase64 = e.target.result;
+        imagePreview.innerHTML = "";
+        const img = document.createElement("img");
+        img.src = previewBase64;
+        imagePreview.appendChild(img);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    resourceForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("res-title").value.trim();
+      const desc = document.getElementById("res-desc").value.trim();
+      const category = document.getElementById("res-category").value;
+      const version = document.getElementById("res-version").value.trim();
+      const link = document.getElementById("res-link").value.trim();
+      const sizeInput = document.getElementById("res-size").value.trim();
+      const editingId = document.getElementById("editing-id").value;
+
+      if (!title || !desc || !category || !link || !sizeInput) {
+        alert("Por favor completa todos los campos requeridos, incluido el tamaño en MB.");
+        return;
+      }
+      let fileSizeMB = parseFloat(sizeInput);
+      if (isNaN(fileSizeMB) || fileSizeMB < 0) {
+        alert("Ingresa un tamaño de archivo válido en MB.");
+        return;
+      }
+      try {
+        new URL(link);
+      } catch {
+        alert("Ingresa un URL de descarga válido.");
+        return;
+      }
+
+      if (editingId) {
+        const idx = resources.findIndex((r) => r.id === editingId);
+        if (idx !== -1) {
+          resources[idx].title = title;
+          resources[idx].description = desc;
+          resources[idx].category = category;
+          resources[idx].version = version;
+          resources[idx].link = link;
+          resources[idx].fileSizeMB = fileSizeMB;
+          if (previewBase64 || imageInput.files.length === 0) {
+            resources[idx].imageBase64 = previewBase64;
+          }
+        }
+      } else {
+        const newRes = {
+          id: "res-" + Date.now(),
+          title,
+          description: desc,
+          category,
+          version,
+          link,
+          imageBase64: previewBase64,
+          creatorEmail: currentUserEmail,
+          createdAt: Date.now(),
+          fileSizeMB,
+        };
+        resources.unshift(newRes);
+      }
+
+      saveResourcesToStorage();
+      renderResources();
+      renderAdminList();
+      updateStats();
+      resetForm();
+    });
+
+    function resetForm() {
+      resourceForm.reset();
+      document.getElementById("editing-id").value = "";
+      previewBase64 = "";
+      imagePreview.innerHTML = "Sin imagen seleccionada";
+      submitText.textContent = "Publicar recurso";
+    }
+
+    btnCancelEdit.addEventListener("click", () => {
+      resetForm();
+    });
+
+    const adminList = document.getElementById("admin-list");
+    const btnDeleteAll = document.getElementById("btn-delete-all");
+
+    function renderAdminList() {
+      adminList.innerHTML = "";
+      if (!resources.length) {
+        const p = document.createElement("p");
+        p.style.color = "#cbd5e1";
+        p.style.fontSize = "11px";
+        p.style.textAlign = "center";
+        p.textContent = "No hay recursos registrados.";
+        adminList.appendChild(p);
+        return;
+      }
+
+      resources.forEach((res) => {
+        const item = document.createElement("div");
+        item.className = "admin-item";
+
+        const header = document.createElement("div");
+        header.className = "admin-item-header";
+
+        const title = document.createElement("div");
+        title.className = "admin-item-title";
+        title.textContent = res.title;
+
+        header.appendChild(title);
+
+        const sizeText =
+          typeof res.fileSizeMB === "number"
+            ? ` • ${res.fileSizeMB.toFixed(2)} MB`
+            : "";
+
+        const meta = document.createElement("div");
+        meta.className = "admin-item-meta";
+        meta.textContent = `Categoría: ${res.category} • v${res.version || "N/A"}${sizeText}`;
+
+        const actions = document.createElement("div");
+        actions.className = "admin-item-actions";
+
+        const btnEdit = document.createElement("button");
+        btnEdit.className = "btn-edit";
+        btnEdit.textContent = "EDITAR";
+
+        const btnDel = document.createElement("button");
+        btnDel.className = "btn-delete";
+        btnDel.textContent = "BORRAR";
+
+        btnEdit.addEventListener("click", () => {
+          document.getElementById("editing-id").value = res.id;
+          document.getElementById("res-title").value = res.title;
+          document.getElementById("res-desc").value = res.description;
+          document.getElementById("res-category").value = res.category;
+          document.getElementById("res-version").value = res.version || "";
+          document.getElementById("res-link").value = res.link;
+          document.getElementById("res-size").value =
+            typeof res.fileSizeMB === "number" ? res.fileSizeMB : "";
+
+          previewBase64 = res.imageBase64 || "";
+          if (previewBase64) {
+            imagePreview.innerHTML = "";
+            const img = document.createElement("img");
+            img.src = previewBase64;
+            imagePreview.appendChild(img);
+          } else {
+            imagePreview.innerHTML = "Sin imagen seleccionada";
+          }
+          submitText.textContent = "Actualizar recurso";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        btnDel.addEventListener("click", () => {
+          if (!confirm("¿Seguro que quieres borrar este recurso?")) return;
+          resources = resources.filter((r) => r.id !== res.id);
+          saveResourcesToStorage();
+          renderResources();
+          renderAdminList();
+          updateStats();
+        });
+
+        actions.appendChild(btnEdit);
+        actions.appendChild(btnDel);
+
+        item.appendChild(header);
+        item.appendChild(meta);
+        item.appendChild(actions);
+
+        adminList.appendChild(item);
+      });
+    }
+
+    btnDeleteAll.addEventListener("click", () => {
+      if (!confirm("¿Seguro que quieres borrar TODOS los recursos?")) return;
+      resources = [];
+      saveResourcesToStorage();
+      renderResources();
+      renderAdminList();
+      updateStats();
+    });
+
+    const modalBackdrop = document.getElementById("modal-backdrop");
+    const modalTitle = document.getElementById("modal-title");
+    const modalImage = document.getElementById("modal-image");
+    const modalDesc = document.getElementById("modal-desc");
+    const modalTags = document.getElementById("modal-tags");
+    const modalPublisher = document.getElementById("modal-publisher");
+    const modalSize = document.getElementById("modal-size");
+    const modalLinkBtn = document.getElementById("modal-link-btn");
+    const modalClose = document.getElementById("modal-close");
+
+    let modalCurrentLink = "";
+
+    function openModal(res) {
+      modalTitle.textContent = res.title;
+      modalDesc.textContent = res.description;
+      modalTags.innerHTML = "";
+
+      if (res.category) {
+        const tagCat = document.createElement("div");
+        tagCat.className = "modal-tag";
+        tagCat.textContent = res.category;
+        modalTags.appendChild(tagCat);
+      }
+      if (res.version) {
+        const tagVer = document.createElement("div");
+        tagVer.className = "modal-tag";
+        tagVer.textContent = `v${res.version}`;
+        modalTags.appendChild(tagVer);
+      }
+
+      modalPublisher.textContent =
+        "Publicado por: " + (res.creatorEmail || "Desconocido");
+      if (typeof res.fileSizeMB === "number") {
+        modalSize.textContent = `Tamaño aproximado: ${res.fileSizeMB.toFixed(2)} MB`;
+      } else {
+        modalSize.textContent = "";
+      }
+
+      if (res.imageBase64) {
+        modalImage.src = res.imageBase64;
+        modalImage.classList.remove("hidden");
+      } else {
+        modalImage.classList.add("hidden");
+      }
+
+      modalCurrentLink = res.link || "";
+      modalBackdrop.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        modalBackdrop.classList.add("show");
+      });
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("show");
+      setTimeout(() => {
+        modalBackdrop.classList.add("hidden");
+      }, 220);
+    }
+
+    modalClose.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    modalLinkBtn.addEventListener("click", () => {
+      if (!modalCurrentLink) return;
+      window.open(modalCurrentLink, "_blank");
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modalBackdrop.classList.contains("hidden")) {
+        closeModal();
+      }
+    });
+  </script>
+</body>
+</html>
